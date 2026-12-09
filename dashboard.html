@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyWEB AFPS - Quizizz Web Player Pro</title>
+    <link rel="icon" type="image/jpeg" href="favicon.jpg">
+    <!-- SheetJS untuk membaca file Excel secara lokal -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="light">
+
+    <div class="container">
+        <header>
+            <div class="brand-container">
+                <div class="brand">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    <span>StudyWEB AFPS</span>
+                </div>
+                <div class="creator-credit">Created by Al Fatih Putra Setiawan</div>
+            </div>
+            <a class="home-link" href="index.html">Beranda</a>
+            <a class="home-link" href="index.html">Beranda</a>
+            <button class="theme-btn" id="themeToggle" onclick="toggleTheme()" title="Ganti Tema">
+                <svg id="themeIcon" class="icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+        </header>
+
+        <div class="content">
+            <!-- SCREEN 1: UPLOAD & AI PROMPT TEMPLATE -->
+            <div id="screen-upload" class="screen active">
+                <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.45;">
+                    Unggah file Excel berformat Quizizz untuk langsung mengubahnya menjadi kuis interaktif lengkap dengan nilai 1–100 dan analisis statistik.
+                </p>
+
+                <div class="upload-box">
+                    <input type="file" id="excelFile" accept=".xlsx, .xls" onchange="handleFile(event)">
+                    <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <p><strong>Ketuk atau seret file Excel (.xlsx / .xls) ke sini</strong></p>
+                    <span style="font-size: 0.78rem; color: var(--text-muted);">Mendukung Pilihan Ganda, Kompleks, Esai & Tabel Benar/Salah</span>
+                </div>
+
+                <div id="fileInfoBox" style="display: none;" class="file-info">
+                    <svg class="icon" style="color: var(--success);" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    <div>
+                        <strong id="fileName"></strong><br>
+                        <span style="color: var(--text-muted); font-size: 0.8rem;"><span id="totalQ"></span> soal berhasil terdeteksi</span>
+                    </div>
+                </div>
+
+                <button id="startBtn" class="btn" onclick="startQuiz()" disabled>
+                    <svg class="icon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    <span>Mulai Kuis Sekarang</span>
+                </button>
+
+                <!-- AI Prompt Helper Card -->
+                <div class="ai-prompt-card">
+                    <div class="ai-prompt-header">
+                        <div class="ai-prompt-title">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                            <span>Template Prompt AI Pembuat Excel</span>
+                        </div>
+                        <button class="copy-btn" id="copyPromptBtn" onclick="copyPrompt()">
+                            <svg class="icon" style="width:15px;height:15px;" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                            <span id="copyBtnText">Salin Prompt</span>
+                        </button>
+                    </div>
+                    <textarea id="aiPromptText" class="prompt-box" readonly>Buatkan tabel soal kuis siap ekspor ke Excel (.xlsx) dengan format kolom persis seperti berikut:
+Kolom Header: Question | Question Type | Option 1 | Option 2 | Option 3 | Option 4 | Correct Answer
+
+Aturan pengisian tiap kolom:
+1. Question: Tulis teks pertanyaan dengan jelas.
+2. Question Type: Isi hanya dengan salah satu jenis berikut:
+   - MC (untuk Pilihan Ganda 1 jawaban benar)
+   - Complex (untuk Pilihan Ganda Kompleks lebih dari 1 jawaban benar)
+   - Essay (untuk Esai/Isian singkat atau uraian)
+   - Table (untuk pernyataan Benar/Salah)
+3. Option 1 s/d Option 4: Isi opsi jawaban (untuk tipe Essay dan Table boleh dikosongkan).
+4. Correct Answer:
+   - Untuk MC: Tulis teks opsi yang benar persis sama dengan salah satu Option.
+   - Untuk Complex: Tulis semua teks opsi yang benar dipisahkan tanda koma (contoh: Opsi A, Opsi C).
+   - Untuk Essay: Tulis kata kunci jawaban yang benar.
+   - Untuk Table: Tulis "Benar" atau "Salah".
+
+Materi kuis yang harus dibuatkan soalnya adalah: [TEMPEL MATERI ATAU TOPIK PELAJARAN DI SINI]</textarea>
+                </div>
+            </div>
+
+            <!-- SCREEN 2: QUIZ PLAYER -->
+            <div id="screen-quiz" class="screen">
+                <div class="quiz-top-bar">
+                    <div class="answered-counter">
+                        <svg class="icon" style="width:16px;height:16px;" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                        <span id="answeredStatus">Dikerjakan: 0 / 0</span>
+                    </div>
+                    <span id="autosaveIndicator" class="autosave-status">Tersimpan</span>
+                </div>
+
+                <div id="navGrid" class="nav-grid"></div>
+
+                <div class="quiz-meta">
+                    <span id="qProgress">Soal 1 dari 5</span>
+                    <span id="qTypeBadge" class="badge">Pilihan Ganda</span>
+                </div>
+
+                <div id="questionText" class="question-title">Pertanyaan akan muncul di sini...</div>
+
+                <div id="answerContainer"></div>
+
+                <div class="quiz-footer-nav">
+                    <button id="prevBtn" class="btn btn-outline" onclick="prevQuestion()">
+                        <svg class="icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+                        <span>Sebelumnya</span>
+                    </button>
+                    <button id="nextBtn" class="btn" onclick="nextQuestion()">
+                        <span>Selanjutnya</span>
+                        <svg class="icon" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                </div>
+
+                
+
+                
+
+                <button class="btn btn-success" onclick="attemptSubmit()" style="margin-top: 2px;">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    <span>Selesai & Kumpulkan Jawaban</span>
+                </button>
+            </div>
+
+            <!-- SCREEN 3: RESULT & STATISTICS -->
+            <div id="screen-result" class="screen">
+                <div class="score-card">
+                    <p style="color: var(--text-muted); font-size: 0.85rem; font-weight: 600;">Nilai Akhir (Skala 1 – 100)</p>
+                    <div class="score-number" id="finalScoreVal">0</div>
+                    <p id="scoreDetailText" style="font-size: 0.85rem; font-weight: 500;"></p>
+                </div>
+
+                <div class="stat-grid">
+                    <div class="stat-box">
+                        <span>Jawaban Benar</span>
+                        <strong style="color: var(--success);" id="statCorrect">0</strong>
+                    </div>
+                    <div class="stat-box">
+                        <span>Jawaban Salah</span>
+                        <strong style="color: var(--error);" id="statIncorrect">0</strong>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <span class="chart-title">
+                        <svg class="icon" style="width:16px;height:16px;color:var(--primary);" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                        <span>Diagram Performa (Batang & Garis)</span>
+                    </span>
+                    <canvas id="barLineCanvas" width="420" height="160"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <span class="chart-title">
+                        <svg class="icon" style="width:16px;height:16px;color:var(--primary);" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                        <span>Diagram Proporsi (Bulat / Donut)</span>
+                    </span>
+                    <canvas id="pieCanvas" width="420" height="160"></canvas>
+                </div>
+
+                <h3 style="font-size: 0.95rem; margin-top: 4px; display: flex; align-items: center; gap: 6px;">
+                    <svg class="icon" style="width:18px;height:18px;color:var(--primary);" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <span>Tinjauan Jawaban (Benar & Salah)</span>
+                </h3>
+                <div id="reviewContainer" class="review-list"></div>
+
+                <button class="btn btn-success" onclick="exportQuizResult()">
+                    Unduh Hasil Kuis Excel
+                </button>
+
+                
+
+                <button class="btn" onclick="resetQuiz()" style="margin-top: 6px;">
+                    <svg class="icon" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                    <span>Ulangi / Unggah File Baru</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PENGINGAT -->
+    <div id="unansweredModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <span>Ada Soal Belum Dikerjakan!</span>
+            </div>
+            <p id="unansweredText" style="font-size: 0.88rem; line-height: 1.5; color: var(--text-muted);"></p>
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="closeModal()">Periksa Kembali</button>
+                <button class="btn btn-success" onclick="confirmSubmit()">Tetap Kumpulkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PEMULIHAN SESI -->
+    <div id="resumeModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>Sesi Kuis Ditemukan</span>
+            </div>
+            <p style="font-size: 0.88rem; line-height: 1.5; color: var(--text-muted);">
+                Ditemukan riwayat pengerjaan kuis sebelumnya yang belum selesai. Apakah Anda ingin melanjutkan sesi tersebut atau memulai baru?
+            </p>
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="discardSavedSession()">Mulai Baru</button>
+                <button class="btn btn-success" onclick="resumeSavedSession()">Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+
+
+
+
+<!-- STUDYWEB_BACK_BUTTON_START -->
+<style>
+#sw-back{position:fixed;top:12px;left:12px;z-index:99999;background:#dc2626;color:white;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;box-shadow:0 3px 12px #0003}
+</style>
+<script>
+(()=>{
+ function setup(){
+  document.querySelectorAll('a,button,[role="button"],li,span,p').forEach(el=>{
+   if(el.id!=='sw-back' && el.textContent.trim().toLowerCase()==='beranda'){
+    (el.closest('a,button,[role="button"]')||el).remove();
+   }
+  });
+  if(!document.getElementById('sw-back')){
+   const b=document.createElement('button');
+   b.id='sw-back';b.textContent='← Kembali';
+   b.onclick=()=>history.length>1?history.back():location.href='index.html';
+   document.body.appendChild(b);
+  }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);
+ else setup();
+})();
+</script>
+<!-- STUDYWEB_BACK_BUTTON_END -->
+
+
+<!-- STUDYWEB_SYSTEM_THEME_SYNC -->
+<script>
+(() => {
+  const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function applySystemTheme() {
+    const theme = systemTheme.matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    if (document.body) document.body.setAttribute('data-theme', theme);
+    document.documentElement.style.colorScheme = theme;
+  }
+
+  applySystemTheme();
+  systemTheme.addEventListener('change', applySystemTheme);
+  document.addEventListener('DOMContentLoaded', applySystemTheme);
+})();
+</script>
+
+
+
+
+
+<!-- STUDYWEB_RESPONSIVE_BACK_FIX -->
+<style>
+#sw-back {
+  position:relative !important;
+  inset:auto !important;
+  display:inline-flex !important;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  width:fit-content;
+  max-width:calc(100% - 24px);
+  min-height:42px;
+  margin:10px 12px;
+  padding:9px 15px;
+  border:0;
+  border-radius:10px;
+  background:#dc2626;
+  color:#fff;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+  z-index:1;
+  touch-action:manipulation;
+}
+@media(max-width:480px) {
+  #sw-back { max-width:calc(100% - 20px); margin:10px; }
+}
+</style>
+<script>
+(() => {
+ function cleanExcelButtons() {
+  document.querySelectorAll('button,a,input,[role="button"]').forEach(el => {
+   const t=(el.innerText||el.textContent||el.value||el.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim().toLowerCase();
+   if (/simpan.*progress.*excel|progress.*simpan.*excel|simpan.*excel.*progress/.test(t)) {
+    if(el.id!=='sw-back') el.remove();
+   }
+  });
+ }
+ function fix() {
+  cleanExcelButtons();
+  const b=document.getElementById('sw-back');
+  if(b) {
+   b.style.position='relative';
+   b.style.inset='auto';
+   b.style.zIndex='1';
+   if(b.parentElement===document.body && document.body.firstElementChild!==b)
+    document.body.insertBefore(b,document.body.firstElementChild);
+  }
+ }
+ function init() {
+  fix();
+  new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
+ }
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+ else init();
+})();
+</script>
+
+</body>
+</html>
