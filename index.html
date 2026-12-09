@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#f1f5f9">
+    <meta name="description" content="StudyWEB AFPS - Materi belajar, kuis interaktif, dan evaluasi kemampuan belajar.">
+
+    <title>StudyWEB AFPS - Platform Belajar</title>
+
+    <link rel="icon" type="image/jpeg" href="favicon.jpg">
+
+    <script>
+        (() => {
+            const saved = localStorage.getItem('studyweb_theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.dataset.theme =
+                saved || (systemDark ? 'dark' : 'light');
+        })();
+    </script>
+
+    <style>
+        :root {
+            color-scheme: light;
+
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --text: #0f172a;
+            --muted: #64748b;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-soft: #eff6ff;
+            --border: #e2e8f0;
+            --shadow: 0 12px 35px rgba(15, 23, 42, .07);
+        }
+
+        [data-theme="dark"] {
+            color-scheme: dark;
+
+            --bg: #0b1120;
+            --surface: #1e293b;
+            --surface-soft: #172235;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #60a5fa;
+            --primary-soft: #172f58;
+            --border: #334155;
+            --shadow: 0 12px 35px rgba(0, 0, 0, .25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont,
+                "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            transition: background .25s, color .25s;
+            overflow-x: hidden;
+        }
+
+        button, a {
+            font: inherit;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .container {
+            width: min(1120px, calc(100% - 40px));
+            margin: auto;
+        }
+
+        /* HEADER */
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .navbar {
+            min-height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            font-weight: 800;
+            font-size: 1.12rem;
+            color: var(--primary);
+        }
+
+        .brand-icon {
+            width: 39px;
+            height: 39px;
+            display: grid;
+            place-items: center;
+            background: var(--primary-soft);
+            border-radius: 12px;
+        }
+
+        .brand-icon svg {
+            width: 23px;
+            height: 23px;
+            stroke: var(--primary);
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-link {
+            color: var(--muted);
+            font-size: .9rem;
+            font-weight: 600;
+            padding: 10px;
+            transition: color .2s;
+        }
+
+        .nav-link:hover {
+            color: var(--primary);
+        }
+
+        .theme-btn {
+            width: 41px;
+            height: 41px;
+            display: grid;
+            place-items: center;
+            background: var(--surface-soft);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            transition: .2s;
+        }
+
+        .theme-btn:hover {
+            color: var(--primary);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .theme-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* HERO */
+
+        .hero {
+            position: relative;
+            padding: 95px 0 85px;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            width: 430px;
+            height: 430px;
+            right: -160px;
+            top: -130px;
+            background: var(--primary);
+            opacity: .07;
+            border-radius: 50%;
+            filter: blur(3px);
+            pointer-events: none;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            left: -120px;
+            bottom: -120px;
+            background: var(--primary);
+            opacity: .06;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 780px;
+            margin: auto;
+            text-align: center;
+            animation: appear .7s ease both;
+        }
+
+        .hero-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            font-size: .78rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        .hero-label span {
+            width: 7px;
+            height: 7px;
+            background: #22c55e;
+            border-radius: 50%;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 7vw, 4.5rem);
+            line-height: 1.12;
+            font-weight: 850;
+            letter-spacing: -2.5px;
+            margin-bottom: 22px;
+        }
+
+        .hero h1 .highlight {
+            color: var(--primary);
+        }
+
+        .hero-description {
+            max-width: 590px;
+            margin: auto;
+            color: var(--muted);
+            font-size: 1.04rem;
+            line-height: 1.8;
+        }
+
+        .hero-actions {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 13px;
+            margin-top: 32px;
+        }
+
+        .btn {
+            min-height: 49px;
+            padding: 0 23px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 9px;
+            border-radius: 11px;
+            font-size: .92rem;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: 1px solid var(--primary);
+            box-shadow: 0 6px 18px rgba(37, 99, 235, .2);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-3px);
+            box-shadow: 0 9px 22px rgba(37, 99, 235, .25);
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .btn svg {
+            width: 19px;
+            height: 19px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* OVERVIEW */
+
+        .overview {
+            padding: 15px 0 65px;
+        }
+
+        .overview-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            padding: 27px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .overview-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 13px;
+        }
+
+        .overview-icon {
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-radius: 12px;
+        }
+
+        .overview-icon svg {
+            width: 22px;
+            height: 22px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .overview-item strong {
+            display: block;
+            font-size: .92rem;
+            margin-bottom: 3px;
+        }
+
+        .overview-item small {
+            display: block;
+            color: var(--muted);
+            font-size: .76rem;
+        }
+
+        /* FEATURES */
+
+        .features {
+            padding: 65px 0 85px;
+        }
+
+        .section-heading {
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto 38px;
+        }
+
+        .section-heading span {
+            color: var(--primary);
+            font-size: .78rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .section-heading h2 {
+            font-size: clamp(1.7rem, 4vw, 2.35rem);
+            letter-spacing: -.8px;
+            margin: 12px 0;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: .92rem;
+            line-height: 1.7;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 19px;
+        }
+
+        .feature-card {
+            padding: 25px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            transition: transform .25s, border-color .25s,
+                box-shadow .25s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: var(--shadow);
+        }
+
+        .feature-icon {
+            width: 49px;
+            height: 49px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .feature-icon svg {
+            width: 24px;
+            height: 24px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .feature-card h3 {
+            font-size: 1rem;
+            margin-bottom: 9px;
+        }
+
+        .feature-card p {
+            font-size: .85rem;
+            line-height: 1.7;
+            color: var(--muted);
+        }
+
+        /* CTA */
+
+        .cta {
+            padding: 0 0 85px;
+        }
+
+        .cta-box {
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+            padding: 48px 25px;
+            border-radius: 20px;
+            background: var(--primary);
+            color: white;
+        }
+
+        .cta-box::before,
+        .cta-box::after {
+            content: "";
+            position: absolute;
+            border: 1px solid rgba(255,255,255,.15);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .cta-box::before {
+            width: 250px;
+            height: 250px;
+            top: -150px;
+            left: -60px;
+        }
+
+        .cta-box::after {
+            width: 300px;
+            height: 300px;
+            bottom: -220px;
+            right: -50px;
+        }
+
+        .cta-box h2 {
+            position: relative;
+            z-index: 1;
+            font-size: clamp(1.5rem, 4vw, 2.1rem);
+            margin-bottom: 12px;
+        }
+
+        .cta-box p {
+            position: relative;
+            z-index: 1;
+            color: rgba(255,255,255,.85);
+            font-size: .9rem;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .cta-box .btn {
+            position: relative;
+            z-index: 1;
+            background: white;
+            color: #1d4ed8;
+            border: none;
+        }
+
+        .cta-box .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,.15);
+        }
+
+        /* FOOTER */
+
+        footer {
+            border-top: 1px solid var(--border);
+            background: var(--surface);
+            padding: 24px 0;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .footer-brand {
+            font-size: .88rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .footer-credit {
+            color: var(--muted);
+            font-size: .78rem;
+        }
+
+        /* ANIMATION */
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 760px) {
+            .hero {
+                padding: 75px 0 65px;
+            }
+
+            .feature-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .overview-card {
+                padding: 22px 14px;
+                gap: 12px;
+            }
+
+            .overview-item {
+                flex-direction: column;
+                text-align: center;
+                gap: 9px;
+            }
+
+            .overview-item small {
+                line-height: 1.5;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .container {
+                width: calc(100% - 30px);
+            }
+
+            .navbar {
+                min-height: 67px;
+            }
+
+            .brand {
+                font-size: 1rem;
+                gap: 8px;
+            }
+
+            .brand-icon {
+                width: 35px;
+                height: 35px;
+            }
+
+            .nav-link {
+                display: none;
+            }
+
+            .hero {
+                padding: 65px 0 55px;
+            }
+
+            .hero h1 {
+                letter-spacing: -1.5px;
+            }
+
+            .hero-description {
+                font-size: .9rem;
+            }
+
+            .hero-actions {
+                flex-direction: column;
+            }
+
+            .hero-actions .btn {
+                width: 100%;
+            }
+
+            .overview {
+                padding-bottom: 40px;
+            }
+
+            .overview-card {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+
+            .overview-item {
+                flex-direction: row;
+                justify-content: flex-start;
+                text-align: left;
+            }
+
+            .features {
+                padding: 45px 0 60px;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+                gap: 13px;
+            }
+
+            .feature-card {
+                padding: 21px;
+            }
+
+            .cta {
+                padding-bottom: 60px;
+            }
+
+            .cta-box {
+                padding: 38px 20px;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <div class="container navbar">
+
+            <a href="index.html" class="brand">
+                <div class="brand-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M9 11l3 3L22 4"/>
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                    </svg>
+                </div>
+                <span>StudyWEB AFPS</span>
+            </a>
+
+            <div class="nav-right">
+                <a href="#fitur" class="nav-link">Fitur</a>
+
+                <button
+                    class="theme-btn"
+                    id="themeToggle"
+                    type="button"
+                    aria-label="Ganti tema"
+                    title="Ganti Tema"
+                >
+                    <svg id="themeIcon" viewBox="0 0 24 24"></svg>
+                </button>
+            </div>
+
+        </div>
+    </header>
+
+    <main>
+
+        <!-- HERO -->
+        <section class="hero">
+            <div class="container">
+                <div class="hero-content">
+
+                    <h1>
+                        Belajar Lebih Mudah,
+                        <span class="highlight">Raih Hasil Terbaik.</span>
+                    </h1>
+
+                    <p class="hero-description">
+                        Selamat datang di StudyWEB AFPS.
+                        Platform belajar digital untuk membantu kamu
+                        memahami materi, mengerjakan kuis, dan mengevaluasi
+                        kemampuan belajar dengan lebih praktis.
+                    </p>
+
+                    <div class="hero-actions">
+
+                        <a href="dashboard.html" class="btn btn-primary">
+                            Mulai Belajar
+                            <svg viewBox="0 0 24 24">
+                                <path d="M5 12h14"/>
+                                <path d="m12 5 7 7-7 7"/>
+                            </svg>
+                        </a>
+
+                        <a href="#fitur" class="btn btn-secondary">
+                            Jelajahi Fitur
+                            <svg viewBox="0 0 24 24">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
+                        </a>
+
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- OVERVIEW -->
+        <section class="overview">
+            <div class="container">
+
+                <div class="overview-card">
+
+                    <div class="overview-item">
+                        <div class="overview-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 3 2 8l10 5 10-5-10-5Z"/>
+                                <path d="m2 12 10 5 10-5"/>
+                                <path d="m2 16 10 5 10-5"/>
+                            </svg>
+                        </div>
+
+                        <div>
+                            <strong>Materi Belajar</strong>
+                            <small>Belajar lebih terarah</small>
+                        </div>
+                    </div>
+
+                    <div class="overview-item">
+                        <div class="overview-icon">
+                            <svg viewBox="0 0 24 24">
+                                <rect x="3" y="4" width="18" height="16" rx="2"/>
+                                <path d="m9 10 6 4-6 4z"/>
+                            </svg>
+                        </div>
+
+                        <div>
+                            <strong>Kuis Interaktif</strong>
+                            <small>Latihan berbagai tipe soal</small>
+                        </div>
+                    </div>
+
+                    <div class="overview-item">
+                        <div class="overview-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M3 3v18h18"/>
+                                <path d="m18 9-5 5-4-4-3 3"/>
+                            </svg>
+                        </div>
+
+                        <div>
+                            <strong>Evaluasi Belajar</strong>
+                            <small>Pantau hasil pengerjaan</small>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- FEATURES -->
+        <section class="features" id="fitur">
+            <div class="container">
+
+                <div class="section-heading">
+                    <span>Fitur Utama</span>
+                    <h2>Semua Kebutuhan Belajar dalam Satu Tempat</h2>
+                    <p>
+                        Gunakan berbagai fasilitas yang tersedia untuk
+                        membuat kegiatan belajar lebih nyaman,
+                        terstruktur, dan menyenangkan.
+                    </p>
+                </div>
+
+                <div class="feature-grid">
+
+                    <article class="feature-card">
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>
+                            </svg>
+                        </div>
+                        <h3>Materi Pembelajaran</h3>
+                        <p>
+                            Pelajari berbagai materi pelajaran dengan
+                            lebih terstruktur dan mudah dipahami.
+                        </p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M9 11l3 3L22 4"/>
+                                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                            </svg>
+                        </div>
+                        <h3>Latihan Kuis</h3>
+                        <p>
+                            Uji pemahaman melalui berbagai jenis soal
+                            dan latihan interaktif.
+                        </p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M3 3v18h18"/>
+                                <path d="M18 17V9"/>
+                                <path d="M13 17V5"/>
+                                <path d="M8 17v-3"/>
+                            </svg>
+                        </div>
+                        <h3>Statistik Nilai</h3>
+                        <p>
+                            Lihat hasil pengerjaan dan perkembangan
+                            kemampuan belajar.
+                        </p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 24 24">
+                                <rect x="3" y="4" width="18" height="16" rx="2"/>
+                                <path d="M7 8h10M7 12h10M7 16h6"/>
+                            </svg>
+                        </div>
+                        <h3>Berbagai Tipe Soal</h3>
+                        <p>
+                            Mendukung latihan pilihan ganda, kompleks,
+                            esai, dan benar atau salah.
+                        </p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 2v4"/>
+                                <path d="M12 18v4"/>
+                                <path d="m4.93 4.93 2.83 2.83"/>
+                                <path d="m16.24 16.24 2.83 2.83"/>
+                                <path d="M2 12h4m12 0h4"/>
+                                <path d="m4.93 19.07 2.83-2.83"/>
+                                <path d="m16.24 7.76 2.83-2.83"/>
+                            </svg>
+                        </div>
+                        <h3>Pengalaman Praktis</h3>
+                        <p>
+                            Antarmuka sederhana yang dirancang agar
+                            mudah digunakan di berbagai perangkat.
+                        </p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/>
+                                <path d="m9 12 2 2 4-4"/>
+                            </svg>
+                        </div>
+                        <h3>Penyimpanan Sesi</h3>
+                        <p>
+                            Lanjutkan sesi kuis yang tersimpan
+                            tanpa harus mengulang dari awal.
+                        </p>
+                    </article>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- CTA -->
+        <section class="cta">
+            <div class="container">
+
+                <div class="cta-box">
+                    <h2>Siap Memulai Perjalanan Belajarmu?</h2>
+
+                    <p>
+                        Buka dashboard dan mulai gunakan berbagai
+                        fasilitas belajar yang tersedia di StudyWEB AFPS.
+                    </p>
+
+                    <a href="dashboard.html" class="btn">
+                        Masuk ke Dashboard
+                        <svg viewBox="0 0 24 24">
+                            <path d="M5 12h14"/>
+                            <path d="m12 5 7 7-7 7"/>
+                        </svg>
+                    </a>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container footer-content">
+
+            <div class="footer-brand">
+                StudyWEB AFPS
+            </div>
+
+            <div class="footer-credit">
+                Created by Al Fatih Putra Setiawan
+            </div>
+
+            <div class="footer-credit">
+                © <span id="year"></span> StudyWEB AFPS
+            </div>
+
+        </div>
+    </footer>
+
+    <script>
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+
+        const moonSVG = `
+            <path d="M21 12.79A9 9 0 1 1 11.21 3
+            7 7 0 0 0 21 12.79z"/>
+        `;
+
+        const sunSVG = `
+            <circle cx="12" cy="12" r="5"/>
+            <path d="M12 1v2"/>
+            <path d="M12 21v2"/>
+            <path d="m4.22 4.22 1.42 1.42"/>
+            <path d="m18.36 18.36 1.42 1.42"/>
+            <path d="M1 12h2"/>
+            <path d="M21 12h2"/>
+            <path d="m4.22 19.78 1.42-1.42"/>
+            <path d="m18.36 5.64 1.42-1.42"/>
+        `;
+
+        function updateThemeIcon() {
+            const isDark =
+                document.documentElement.dataset.theme === 'dark';
+
+            themeIcon.innerHTML = isDark ? sunSVG : moonSVG;
+
+            themeToggle.setAttribute(
+                'aria-label',
+                isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'
+            );
+
+            themeToggle.title = isDark ? 'Mode Terang' : 'Mode Gelap';
+
+            document.querySelector('meta[name="theme-color"]')
+                .setAttribute(
+                    'content',
+                    isDark ? '#0b1120' : '#f1f5f9'
+                );
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const current =
+                document.documentElement.dataset.theme;
+
+            const next = current === 'dark' ? 'light' : 'dark';
+
+            document.documentElement.dataset.theme = next;
+
+            localStorage.setItem('studyweb_theme', next);
+
+            updateThemeIcon();
+        });
+
+        // Sinkronisasi ikon saat halaman dibuka
+        updateThemeIcon();
+
+        // Tahun otomatis
+        document.getElementById('year').textContent =
+            new Date().getFullYear();
+    </script>
+
+
+<!-- STUDYWEB_SYSTEM_THEME_SYNC -->
+<script>
+(() => {
+  const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function applySystemTheme() {
+    const theme = systemTheme.matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    if (document.body) document.body.setAttribute('data-theme', theme);
+    document.documentElement.style.colorScheme = theme;
+  }
+
+  applySystemTheme();
+  systemTheme.addEventListener('change', applySystemTheme);
+  document.addEventListener('DOMContentLoaded', applySystemTheme);
+})();
+</script>
+
+
+
+
+
+<!-- STUDYWEB_RESPONSIVE_BACK_FIX -->
+<style>
+#sw-back {
+  position:relative !important;
+  inset:auto !important;
+  display:inline-flex !important;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  width:fit-content;
+  max-width:calc(100% - 24px);
+  min-height:42px;
+  margin:10px 12px;
+  padding:9px 15px;
+  border:0;
+  border-radius:10px;
+  background:#dc2626;
+  color:#fff;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+  z-index:1;
+  touch-action:manipulation;
+}
+@media(max-width:480px) {
+  #sw-back { max-width:calc(100% - 20px); margin:10px; }
+}
+</style>
+<script>
+(() => {
+ function cleanExcelButtons() {
+  document.querySelectorAll('button,a,input,[role="button"]').forEach(el => {
+   const t=(el.innerText||el.textContent||el.value||el.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim().toLowerCase();
+   if (/simpan.*progress.*excel|progress.*simpan.*excel|simpan.*excel.*progress/.test(t)) {
+    if(el.id!=='sw-back') el.remove();
+   }
+  });
+ }
+ function fix() {
+  cleanExcelButtons();
+  const b=document.getElementById('sw-back');
+  if(b) {
+   b.style.position='relative';
+   b.style.inset='auto';
+   b.style.zIndex='1';
+   if(b.parentElement===document.body && document.body.firstElementChild!==b)
+    document.body.insertBefore(b,document.body.firstElementChild);
+  }
+ }
+ function init() {
+  fix();
+  new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
+ }
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+ else init();
+})();
+</script>
+
+</body>
+</html>
